@@ -107,19 +107,21 @@ db-backup ──> encrypted MySQL dumps and upload archives
 ### Repository structure
 
 ```text
-ft_transcendence/
-├── apps/api-gateway/        # HTTPS gateway, Swagger, public API, uploads
-├── services/
-│   ├── user-service/        # Users, authentication, friendships, presence
-│   └── event-service/       # Events and event participation
-├── frontend/                # React + Vite client and design system
-├── database/                # MySQL image and initialization scripts
-├── monitoring/              # Prometheus, Grafana, Alertmanager, exporter config
-├── scripts/                 # Certificates, HTTPS checks, backup and restore scripts
-├── backups/                 # Generated backup destination; archives are ignored by Git
-├── docker-compose.yml
+.
+├── README.md
 ├── Makefile
-└── .env.example
+└── srcs/
+    ├── apps/api-gateway/        # HTTPS gateway, Swagger, public API, uploads
+    ├── services/
+    │   ├── user-service/        # Users, authentication, friendships, presence
+    │   └── event-service/       # Events and event participation
+    ├── frontend/                # React + Vite client and design system
+    ├── database/                # MySQL image and initialization scripts
+    ├── monitoring/              # Prometheus, Grafana, Alertmanager, exporter config
+    ├── scripts/                 # Certificates, HTTPS checks, backup and restore scripts
+    ├── backups/                 # Generated backup destination; archives are ignored by Git
+    ├── docker-compose.yml
+    └── .env.example
 ```
 
 
@@ -138,7 +140,7 @@ ft_transcendence/
 | Health check and Disaster recovery | Health and status endpoints for every services, database backup and restore.                                                                                                                                                                                                                                                                           | `ewu`, `dpaluszk`, `hpehliva` |
 | Monitoring                         | Health and metrics endpoints, Prometheus, Grafana, Alertmanager, MySQL metrics.                                                                                                                                                                                                                                                                        | `dpaluszk`                    |
 | Advanced search                    | Server-side text search, category filtering, sorting and pagination.                                                                                                                                                                                                                                                                                   | `pdrettas`                    |
-| UI system                          | Custom design system with centralized CSS tokens in `index.css`, an SVG icon set (26 named icons in `Icon.tsx`), and ten reusable components: `Button`, `Input`, `Select`, `Avatar`, `Badge`, `Card`, `Modal`, `EmptyState`, `Alert`, and `Icon`. See `[frontend/src/design-system/README.md](ft_transcendence/frontend/src/design-system/README.md)`. | `ewu`                         |
+| UI system                          | Custom design system with centralized CSS tokens in `index.css`, an SVG icon set (26 named icons in `Icon.tsx`), and ten reusable components: `Button`, `Input`, `Select`, `Avatar`, `Badge`, `Card`, `Modal`, `EmptyState`, `Alert`, and `Icon`. See `[frontend/src/design-system/README.md](srcs/frontend/src/design-system/README.md)`. | `ewu`                         |
 | Media                              | Avatar and event-image uploads through the gateway. Uploads are stored and served from the gateway's `/uploads/` path.                                                                                                                                                                                                                                 | `ewu`, `pdrettas`, `hpehliva` |
 | Browser compatibility              | Full compatibility with Chrome, Firefox, Edge, 90% compatibility with Safari. 404 and 500 page design is not yet implemented.                                                                                                                                                                                                                          | `ewu`, `pdrettas`             |
 | Internationalization               | English, French, Arabic, and Chinese locale files, a language switcher, and document-direction handling for right-to-left Arabic.                                                                                                                                                                                                                      | `ewu`, `hpehliva`             |
@@ -180,12 +182,11 @@ Node.js is supplied by the project containers, so a host Node.js installation is
 Run the following commands from the repository root:
 
 ```bash
-cd ft_transcendence
-cp .env.example .env
-cp .secrets/gmail_app_password_example .secrets/gmail_app_password
+cp srcs/.env.example srcs/.env
+cp srcs/.secrets/gmail_app_password_example srcs/.secrets/gmail_app_password
 ```
 
-Edit `.env` and replace every placeholder secret with a secure local value. Then replace the placeholder in `.secrets/gmail_app_password` with the Gmail App Password used by Alertmanager. That secret file is ignored by Git and must never be committed.
+Edit `srcs/.env` and replace every placeholder secret with a secure local value. Then replace the placeholder in `srcs/.secrets/gmail_app_password` with the Gmail App Password used by Alertmanager. That secret file is ignored by Git and must never be committed.
 
 Start the full stack:
 
@@ -225,7 +226,7 @@ make backup     # Create a one-shot backup
 
 ## Configuration
 
-The project loads configuration from `ft_transcendence/.env`. Keep `.env` local; it is ignored by Git. `.env.example` is the tracked template.
+The project loads configuration from `srcs/.env`. Keep `.env` local; it is ignored by Git. `srcs/.env.example` is the tracked template.
 
 
 | Variable group                  | Variables                                                                             | Purpose                                                                     |
@@ -243,11 +244,11 @@ The project loads configuration from `ft_transcendence/.env`. Keep `.env` local;
 | Backups                         | `BACKUP_INTERVAL_SECONDS`, `BACKUP_RETENTION_DAYS`                                    | Controls scheduled backup frequency and retention.                          |
 
 
-The separate `.secrets/gmail_app_password` file is mounted into Alertmanager. It is required for the repository's email-alert configuration.
+The separate `srcs/.secrets/gmail_app_password` file is mounted into Alertmanager. It is required for the repository's email-alert configuration.
 
 ## Usage
 
-The React frontend is available at `http://localhost:8080`. It proxies `/api` and `/uploads` to the API gateway at `https://localhost:3000`. The browser-facing frontend is intentionally HTTP in local development; the gateway, user service, event service, and database connections use TLS. When running Vite outside Docker, trust the local CA or set `NODE_EXTRA_CA_CERTS=.certificates/ca/ca.crt`.
+The React frontend is available at `http://localhost:8080`. It proxies `/api` and `/uploads` to the API gateway at `https://localhost:3000`. The browser-facing frontend is intentionally HTTP in local development; the gateway, user service, event service, and database connections use TLS. When running Vite outside Docker, trust the local CA or set `NODE_EXTRA_CA_CERTS=srcs/.certificates/ca/ca.crt`.
 
 1. Open `http://localhost:8080`.
 2. Register an account or log in with an existing account.
@@ -363,7 +364,7 @@ Every public request requires `X-API-Key: <PUBLIC_API_KEY>`. The gateway limits 
 Example public request:
 
 ```bash
-curl --cacert .certificates/ca/ca.crt \
+curl --cacert srcs/.certificates/ca/ca.crt \
   -H "X-API-Key: $PUBLIC_API_KEY" \
   https://localhost:3000/api/v1/public/events
 ```
@@ -482,9 +483,8 @@ erDiagram
 Start the stack before running the available HTTPS verification script:
 
 ```bash
-cd ft_transcendence
 make up
-./scripts/test-https.sh
+./srcs/scripts/test-https.sh
 ```
 
 The script verifies the local certificate authority and HTTPS health endpoints for the API gateway, user service, event service, Prometheus, and Grafana.
@@ -492,8 +492,9 @@ The script verifies the local certificate authority and HTTPS health endpoints f
 The frontend also exposes build and lint scripts:
 
 ```bash
-docker compose exec frontend npm run build
-docker compose exec frontend npm run lint
+make ps
+docker compose --project-directory srcs exec frontend npm run build
+docker compose --project-directory srcs exec frontend npm run lint
 ```
 
 The API gateway, user service, and event service define `test` scripts that currently exit with “no test specified”; there is no automated unit or end-to-end test suite configured in this branch. Before evaluation, manually verify registration, login, profile changes, account deletion, friendships, event lifecycle and participation, legal pages, language switching, browser-console output, public API access, health checks, metrics, backups, and every claimed module.
@@ -517,42 +518,41 @@ Health checks live on the gateway and services (`GET /health`, `GET /health/db`,
 
 **What is backed up**
 
-- **MySQL** — full logical dump over TLS (`mysqldump --ssl-mode=REQUIRED`) → `backups/mysql-full-<timestamp>.sql.gz`
-- **Uploads** (avatars / event images) — if present under `apps/api-gateway/uploads` → `backups/uploads-<timestamp>.tar.gz`
+- **MySQL** — full logical dump over TLS (`mysqldump --ssl-mode=REQUIRED`) → `srcs/backups/mysql-full-<timestamp>.sql.gz`
+- **Uploads** (avatars / event images) — if present under `srcs/apps/api-gateway/uploads` → `srcs/backups/uploads-<timestamp>.tar.gz`
 - Old files older than `BACKUP_RETENTION_DAYS` (default **7**) are deleted automatically
 
 **Schedule**
 
-On start, `db-backup` runs one backup immediately, then every `BACKUP_INTERVAL_SECONDS` (default **86400** = 24h). Configure both variables in `.env`.
+On start, `db-backup` runs one backup immediately, then every `BACKUP_INTERVAL_SECONDS` (default **86400** = 24h). Configure both variables in `srcs/.env`.
 
 Create a manual backup:
 
 ```bash
-cd ft_transcendence
 make backup
-ls -lah backups/
+ls -lah srcs/backups/
 ```
 
 Restore a dump created by the project:
 
 ```bash
-make restore FILE=backups/mysql-full-YYYYMMDDTHHMMSSZ.sql.gz
-docker compose restart user-service event-service api-gateway
+make restore FILE=srcs/backups/mysql-full-YYYYMMDDTHHMMSSZ.sql.gz
+docker compose --project-directory srcs restart user-service event-service api-gateway
 ```
 
 > Restoring overwrites MySQL databases. Confirm the selected file before running this command, then restart the application services.
 
 **If the database dies (runbook)**
 
-1. Confirm health: `curl -k https://localhost:3000/api/v1/status` and/or `docker compose ps`
-2. Pick the newest good dump in `./backups/`
-3. Bring MySQL back if needed: `docker compose up -d database` (wait until healthy)
-4. Restore: `make restore FILE=backups/mysql-full-....sql.gz`
-5. Restart services: `docker compose restart user-service event-service api-gateway`
-6. Optional uploads: `tar -xzf backups/uploads-....tar.gz -C apps/api-gateway`
+1. Confirm health: `curl -k https://localhost:3000/api/v1/status` and/or `make ps`
+2. Pick the newest good dump in `./srcs/backups/`
+3. Bring MySQL back if needed: `docker compose --project-directory srcs up -d database` (wait until healthy)
+4. Restore: `make restore FILE=srcs/backups/mysql-full-....sql.gz`
+5. Restart services: `docker compose --project-directory srcs restart user-service event-service api-gateway`
+6. Optional uploads: `tar -xzf srcs/backups/uploads-....tar.gz -C srcs/apps/api-gateway`
 7. Re-check `/health` and log in to verify data
 
-Dump files under `backups/` are gitignored — keep copies off-machine for real disasters.
+Dump files under `srcs/backups/` are gitignored — keep copies off-machine for real disasters.
 
 ## Bonus
 
@@ -577,7 +577,7 @@ What we did:
 ### Resources
 
 - [User journey (Miro)](https://miro.com/welcomeonboard/REhQTURqVEI0Tm1oQ2lNTzNOeTNlOHI0czkvVTFFZ3luc2dqNXUrcURWdGFITHcrSE1RR2creHNLd2lDaHRwS1IwMUtSandUSXRYbU5jakRZbUl4TFhPWHRyWXlMcWZYMlZ1djl1S2VGVEtjc2E2bC9pZlRvaytnUWRPWjVZWndhWWluRVAxeXRuUUgwWDl3Mk1qRGVRPT0hdjE=?share_link_id=955325343219)
-- [Design system documentation](ft_transcendence/frontend/src/design-system/README.md)
+- [Design system documentation](srcs/frontend/src/design-system/README.md)
 - [React documentation](https://react.dev/learn)
 - [Fastify documentation](https://fastify.dev/docs/latest/)
 - [Prisma ORM documentation](https://www.prisma.io/docs/orm/v6)

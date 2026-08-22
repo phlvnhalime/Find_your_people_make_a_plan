@@ -6,7 +6,7 @@ Custom design system featuring centralized CSS tokens, SVG icons, and 10 reusabl
 
 ## 1. Color Palette & Typography
 
-Centralized in [`/frontend/src/index.css`](file:///Users/wuerxuan/code/transcendence/ft_transcendence/frontend/src/index.css):
+Centralized in [`/frontend/src/index.css`](../index.css):
 
 - **Colors**: `--ink` (`#29231e`), `--muted` (`#756b61`), `--cream` (`#f8f4eb`), `--paper` (`#fffdf8`), `--line` (`#e6ddd0`), `--coral` (`#d85d42`), `--indigo` (`#393b77`), `--danger` (`#a5312a`), `--success` (`#2e7d32`).
 - **Typography**: `--font-serif` (Georgia, Times), `--font-sans` (system-ui, sans-serif).
@@ -16,7 +16,7 @@ Centralized in [`/frontend/src/index.css`](file:///Users/wuerxuan/code/transcend
 
 ## 2. Icon Set
 
-Located in [`Icon.tsx`](file:///Users/wuerxuan/code/transcendence/ft_transcendence/frontend/src/components/Icon.tsx).
+Located in [`Icon.tsx`](../components/Icon.tsx).
 Provides SVG icons: `calendar`, `user`, `users`, `map-pin`, `plus`, `edit`, `trash`, `search`, `check`, `x`, `arrow-left`, `log-out`, `shield`, `heart`, `sparkles`, `upload`, `alert-circle`, `info`, `check-circle`, `settings`, `filter`, `globe`, `chevron-down`, `eye`, `eye-off`, `bell`.
 
 ```tsx
@@ -28,7 +28,7 @@ import { Icon, CalendarIcon } from "../components";
 
 ## 3. The 10 Reusable UI Components
 
-Located in [`frontend/src/components/`](file:///Users/wuerxuan/code/transcendence/ft_transcendence/frontend/src/components/):
+Located in [`frontend/src/components/`](../components/):
 
 1. **`<Button>`**: Button with `primary`/`subtle`/`danger`/`ghost` variants, loading spinner, and icon props.
 2. **`<Input>`**: Text input with label, error formatting, helper text, and icon slots.
